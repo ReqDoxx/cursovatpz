@@ -51,7 +51,7 @@ jobs:
   deploy:
     name: CD - deploy and HTTP smoke
     needs: ci
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: staging
