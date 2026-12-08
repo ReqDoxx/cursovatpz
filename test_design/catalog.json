@@ -1,0 +1,163 @@
+{
+  "description": "Ten baseline scenarios, twelve deterministic BVA cases and three extra AI suggestions.",
+  "authorship_note": "The baseline, test templates and generator were prepared with AI assistance as well. The three ai-suggested cases are a separate extension group, not the only AI-assisted material. No claim of independent manual authorship by the student is made.",
+  "generator_input": "test_design/constraints.json",
+  "generator": "ci/generate_cases.py",
+  "baseline": [
+    {
+      "id": "B01",
+      "test_name": "test_B01_credential_hashes",
+      "level": "unit",
+      "title": "Хешування облікових даних",
+      "requirements": "R11",
+      "preconditions": "Тестовий пароль і дві випадкові солі.",
+      "steps": "Обчислити хеш; перевірити правильний і неправильний пароль; порівняти солі та відбитки токенів.",
+      "expected": "Правильний пароль підтверджено; неправильний відхилено; різні солі дають різні хеші.",
+      "origin": "curated-baseline",
+      "assistance": "AI-assisted preparation"
+    },
+    {
+      "id": "B02",
+      "test_name": "test_B02_registration_and_uniqueness",
+      "level": "integration",
+      "title": "Реєстрація та унікальність імені",
+      "requirements": "R01,R11",
+      "preconditions": "Чиста база.",
+      "steps": "Зареєструвати користувача; повторити реєстрацію; передати невалідні дані. Перевірити поля відповіді та збережений пароль.",
+      "expected": "201, потім 409; для невалідних даних 422; пароль не розкрито.",
+      "origin": "curated-baseline",
+      "assistance": "AI-assisted preparation"
+    },
+    {
+      "id": "B03",
+      "test_name": "test_B03_invalid_login",
+      "level": "integration",
+      "title": "Відмова за неправильних даних входу",
+      "requirements": "R02",
+      "preconditions": "Користувач існує.",
+      "steps": "Надіслати неправильний пароль, потім ім’я відсутнього користувача.",
+      "expected": "401 для обох запитів.",
+      "origin": "curated-baseline",
+      "assistance": "AI-assisted preparation"
+    },
+    {
+      "id": "B04",
+      "test_name": "test_B04_session_access",
+      "level": "integration",
+      "title": "Перевірка чинності сесії",
+      "requirements": "R03",
+      "preconditions": "Можна створити користувача й сесію.",
+      "steps": "Запит без токена; з недійсним токеном; із чинним; після зміни строку дії у тестовій базі.",
+      "expected": "401, 401, 200, 401 відповідно.",
+      "origin": "curated-baseline",
+      "assistance": "AI-assisted preparation"
+    },
+    {
+      "id": "B05",
+      "test_name": "test_B05_logout",
+      "level": "integration",
+      "title": "Відкликання сесії після виходу",
+      "requirements": "R03",
+      "preconditions": "Чинний токен.",
+      "steps": "Виконати logout і повторити захищений запит із тим самим токеном.",
+      "expected": "204; повторний запит — 401.",
+      "origin": "curated-baseline",
+      "assistance": "AI-assisted preparation"
+    },
+    {
+      "id": "B06",
+      "test_name": "test_B06_create_and_read_task",
+      "level": "integration",
+      "title": "Створення та читання власного завдання",
+      "requirements": "R04,R05,R06",
+      "preconditions": "Чинна сесія.",
+      "steps": "Створити назву «  Prepare demo  » без явно заданого пріоритету; прочитати запис і список.",
+      "expected": "201; назва без крайніх пробілів; priority=3; status=new; version=1; читання повертає той самий запис.",
+      "origin": "curated-baseline",
+      "assistance": "AI-assisted preparation"
+    },
+    {
+      "id": "B07",
+      "test_name": "test_B07_owner_isolation",
+      "level": "integration",
+      "title": "Захист чужого завдання",
+      "requirements": "R06",
+      "preconditions": "Два користувачі; завдання належить першому.",
+      "steps": "Від другого перевірити список, GET, PATCH та DELETE; потім читання від власника.",
+      "expected": "Порожній список; 404 для чужого запису; власник отримує 200.",
+      "origin": "curated-baseline",
+      "assistance": "AI-assisted preparation"
+    },
+    {
+      "id": "B08",
+      "test_name": "test_B08_transitions_and_stale_version",
+      "level": "integration",
+      "title": "Стани та конфлікт версії",
+      "requirements": "R07,R08",
+      "preconditions": "Нове завдання з version=1.",
+      "steps": "Спробувати new→done; виконати new→in_progress; передати стару версію; виконати in_progress→done; спробувати повернення.",
+      "expected": "409 для заборонених дій і старої версії; дозволені зміни — 200, версії 2 і 3.",
+      "origin": "curated-baseline",
+      "assistance": "AI-assisted preparation"
+    },
+    {
+      "id": "B09",
+      "test_name": "test_B09_delete_task",
+      "level": "integration",
+      "title": "Видалення завдання",
+      "requirements": "R09",
+      "preconditions": "Існує власне завдання.",
+      "steps": "Видалити; спробувати прочитати; повторити видалення.",
+      "expected": "204, 404, 404.",
+      "origin": "curated-baseline",
+      "assistance": "AI-assisted preparation"
+    },
+    {
+      "id": "B10",
+      "test_name": "test_B10_full_http_lifecycle",
+      "level": "e2e",
+      "title": "Повний сценарій через HTTP",
+      "requirements": "R02,R05,R07,R09,R12",
+      "preconditions": "Окремий Uvicorn і чиста база.",
+      "steps": "Перевірити health; зареєструватися й увійти; створити priority=5; пройти два стани; видалити.",
+      "expected": "Health=ok; 201/200/201/200/200/204; правильні стани й версії.",
+      "origin": "curated-baseline",
+      "assistance": "AI-assisted preparation"
+    }
+  ],
+  "ai_suggestions": [
+    {
+      "id": "AI01",
+      "test_name": "test_AI01_sql_like_title_is_data",
+      "level": "integration",
+      "title": "SQL-подібний текст у назві",
+      "requirements": "R10",
+      "preconditions": "Чинна сесія.",
+      "steps": "Створити назву SQL-подібним рядком; прочитати список.",
+      "expected": "201; рядок збережено буквально, таблиця доступна.",
+      "origin": "ai-suggested"
+    },
+    {
+      "id": "AI02",
+      "test_name": "test_AI02_blank_normalized_title",
+      "level": "integration",
+      "title": "Назва лише з пробілів",
+      "requirements": "R04",
+      "preconditions": "Чинна сесія.",
+      "steps": "Надіслати title із трьох пробілів.",
+      "expected": "422: після strip назва порожня.",
+      "origin": "ai-suggested"
+    },
+    {
+      "id": "AI03",
+      "test_name": "test_AI03_boolean_is_not_priority",
+      "level": "integration",
+      "title": "Логічне значення замість пріоритету",
+      "requirements": "R05",
+      "preconditions": "Чинна сесія.",
+      "steps": "Надіслати priority=true.",
+      "expected": "422: bool не приймається як пріоритет.",
+      "origin": "ai-suggested"
+    }
+  ]
+}

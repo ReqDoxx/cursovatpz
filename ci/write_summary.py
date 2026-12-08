@@ -16,6 +16,8 @@ lines = [
     f"Decision: **{record['gate']}** · tests: **{counts['tests']}** · failures: **{counts['failures']}** · errors: **{counts['errors']}** · skipped: **{counts['skipped']}**",
     f"Coverage: **{record['coverage_percent']:.2f}%** · test time: **{record['test_seconds']:.3f} s**",
     "",
+    f"Origins: {record['case_origins']['baseline']} baseline + {record['case_origins']['generated']} generated + {record['case_origins']['ai_suggested']} extra AI suggestions",
+    "",
     "| Check | Result |",
     "|---|---|",
 ]

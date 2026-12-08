@@ -23,9 +23,13 @@ jobs:
           cache-dependency-path: requirements.lock
       - name: Install locked environment
         run: python -m pip install --require-hashes -r requirements.lock
+      - name: Generate and verify boundary cases
+        run: |
+          python ci/generate_cases.py
+          git diff --exit-code -- test_design/generated_cases.json
       - name: Audit dependencies
         run: python ci/audit.py
-      - name: Execute checks and 52 tests, then build accepted wheel
+      - name: Execute checks and 25 tests, then build accepted wheel
         run: python ci/run_pipeline.py --mode parallel --run-id github-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Write CI summary
         if: always()

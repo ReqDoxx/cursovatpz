@@ -7,7 +7,7 @@ import time
 import httpx
 import pytest
 
-pytestmark = pytest.mark.e2e
+pytestmark = [pytest.mark.e2e, pytest.mark.baseline]
 
 
 @pytest.fixture(scope="module")
@@ -65,7 +65,8 @@ def provision(base, username):
     return {"Authorization": "Bearer " + token}
 
 
-def test_full_task_lifecycle(server):
+def test_B10_full_http_lifecycle(server):
+    assert httpx.get(server + "/health").json() == {"status": "ok"}
     headers = provision(server, "e2e-owner")
     r = httpx.post(
         server + "/tasks", headers=headers, json={"title": "HTTP lifecycle", "priority": 5}
@@ -80,17 +81,3 @@ def test_full_task_lifecycle(server):
         )
         assert r.status_code == 200 and r.json()["status"] == status
     assert httpx.delete(server + "/tasks/" + identifier, headers=headers).status_code == 204
-
-
-def test_cross_user_access_over_http(server):
-    owner, stranger = provision(server, "e2e-user-a"), provision(server, "e2e-user-b")
-    identifier = httpx.post(server + "/tasks", headers=owner, json={"title": "private"}).json()[
-        "id"
-    ]
-    assert httpx.get(server + "/tasks/" + identifier, headers=stranger).status_code == 404
-
-
-def test_health_and_schema(server):
-    assert httpx.get(server + "/health").json() == {"status": "ok"}
-    schema = httpx.get(server + "/openapi.json").json()
-    assert "/tasks/{task_id}/status" in schema["paths"]

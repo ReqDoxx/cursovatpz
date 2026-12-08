@@ -13,7 +13,7 @@ where = ["src"]
 testpaths = ["tests"]
 pythonpath = ["src"]
 addopts = "--strict-markers"
-markers = ["unit: isolated business rules", "integration: API and SQLite", "e2e: HTTP workflow on real server"]
+markers = ["unit: isolated business rules", "integration: API and SQLite", "e2e: HTTP workflow on real server", "baseline: ten curated baseline scenarios", "generated: deterministic BVA data", "ai_assisted: three additional AI-proposed scenarios"]
 [tool.ruff]
 line-length = 100
 target-version = "py312"
