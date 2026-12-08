@@ -15,7 +15,7 @@ def normalize_title(value: str) -> str:
 
 
 def validate_priority(value: int) -> int:
-    if type(value) is not int or not 1 <= value <= 5:
+    if type(value) is not int or not 1 <= value < 5:
         raise ValueError("priority must be an integer in 1..5")
     return value
 
