@@ -20,7 +20,13 @@ def digest_sources(root):
         for path in sorted((root / folder).rglob("*.py")):
             digest.update(str(path.relative_to(root)).encode())
             digest.update(path.read_bytes())
-    digest.update((root / "requirements.lock").read_bytes())
+    for path in [
+        root / "requirements.lock",
+        root / "pyproject.toml",
+        *sorted((root / "test_design").glob("*.json")),
+    ]:
+        digest.update(str(path.relative_to(root)).encode())
+        digest.update(path.read_bytes())
     return digest.hexdigest()
 
 
@@ -88,6 +94,7 @@ def main():
         sca_ok, vulnerabilities = False, None
     checks = {"sca_snapshot_valid": sca_ok}
     jobs = [
+        ("generated_cases", [python, "ci/generate_cases.py", "--check"]),
         ("lint", [python, "-m", "ruff", "check", "src", "tests", "ci", "--output-format", "json"]),
         ("sast", [python, "-m", "bandit", "-q", "-r", "src", "-f", "json"]),
     ]
@@ -126,16 +133,31 @@ def main():
     for suite in suites:
         checks[suite["name"]] = suite["exit_code"] == 0
     counts = {"tests": 0, "failures": 0, "errors": 0, "skipped": 0}
+    origins = {"baseline": 0, "generated": 0, "ai_suggested": 0}
     for name in names:
         try:
             tree = ET.parse(directory / (name + "-junit.xml"))
             for case in tree.findall(".//testcase"):
                 counts["tests"] += 1
+                case_name = case.attrib["name"]
+                if case_name.startswith("test_B"):
+                    origins["baseline"] += 1
+                elif case_name.startswith("test_generated_"):
+                    origins["generated"] += 1
+                elif case_name.startswith("test_AI"):
+                    origins["ai_suggested"] += 1
                 counts["failures"] += int(case.find("failure") is not None)
                 counts["errors"] += int(case.find("error") is not None)
                 counts["skipped"] += int(case.find("skipped") is not None)
         except (OSError, ET.ParseError):
             checks[name] = False
+    catalog = json.loads((root / "test_design/catalog.json").read_text())
+    generated = json.loads((root / "test_design/generated_cases.json").read_text())
+    checks["planned_cases"] = origins == {
+        "baseline": len(catalog["baseline"]),
+        "generated": len(generated["cases"]),
+        "ai_suggested": len(catalog["ai_suggestions"]),
+    }
     combined = directory / "combined.coverage"
     result = invoke(
         "coverage-combine",
@@ -255,6 +277,7 @@ def main():
         "seconds": round(time.monotonic() - start, 6),
         "test_seconds": round(testing_seconds, 6),
         "counts": counts,
+        "case_origins": origins,
         "coverage_percent": coverage_percent,
         "vulnerabilities": vulnerabilities,
         "checks": checks,

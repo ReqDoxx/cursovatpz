@@ -2,7 +2,7 @@ TaskFlow API: CI/CD demonstration
 Repository: https://github.com/ReqDoxx/cursovatpz
 
 The workflow has two jobs:
-1. CI: locked dependencies, pip-audit, Ruff, Bandit, 52 tests, coverage >=90%,
+1. CI: locked dependencies, pip-audit, Ruff, Bandit, 25 tests, coverage >=90%,
    wheel build, installed-wheel import and health check.
 2. CD: a separate GitHub-hosted runner downloads the accepted wheel, verifies
    SHA-256, installs it into a new venv, starts Uvicorn, and checks the HTTP API.
@@ -34,6 +34,25 @@ Service launch
 PYTHONPATH=src .venv/bin/python -m uvicorn taskflow.main:app --host 127.0.0.1 --port 8000
 OpenAPI UI: http://127.0.0.1:8000/docs
 
-Local benchmark before adding the CD job (three pairs): median test time
-27.087763 s sequentially and 21.323682 s in parallel, a 21.27928% reduction.
-These measurements describe the local test suites, not hosted workflow duration.
+Test design and provenance
+10 baseline scenarios (B01-B10) + 12 generated boundary cases + 3 additional
+AI-suggested edge scenarios (AI01-AI03), for 25 pytest cases in total.
+The baseline, generator and templates were also prepared with AI assistance;
+the three groups describe their role in the suite, not exclusive authorship.
+
+Generator: ci/generate_cases.py
+Input: test_design/constraints.json (requirements R04 and R05)
+Output: test_design/generated_cases.json
+Algorithm: min-1, min, min+1, max-1, max, max+1 for each of two fields.
+The generator uses requirements, not validation functions from application code.
+CI regenerates the data and verifies it against the committed result.
+
+Run by group:
+.venv/bin/python -m pytest -q -m baseline
+.venv/bin/python -m pytest -q -m generated
+.venv/bin/python -m pytest -q -m ai_assisted
+
+The complete catalogue, including expected outcomes and assistance provenance,
+is available in test_design/catalog.json and test_design/generated_cases.json.
+Previous 52-case workflow runs remain in GitHub history. They describe an earlier
+suite; the current workflow and catalogue use the 25-case suite.

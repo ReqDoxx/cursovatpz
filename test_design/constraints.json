@@ -1,0 +1,4 @@
+{
+  "title_length": {"min": 1, "max": 120, "requirement": "R04"},
+  "priority": {"min": 1, "max": 5, "requirement": "R05"}
+}
